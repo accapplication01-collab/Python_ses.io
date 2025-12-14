@@ -1,7 +1,8 @@
 // =========================================================================
-// ВСЕ 88 ВОПРОСОВ И ОТВЕТОВ (ВЗЯТЫ ИЗ ФАЙЛА "подарок 1.docx")
+// ТОЛЫҚ 88 СҰРАҚ ЖӘНЕ ЖАУАПТАР
 // =========================================================================
 
+// ВНИМАНИЕ: Все 88 вопросов в этом массиве будут перемешиваться при каждом запуске теста.
 const quizQuestions = [
     { question: 'Неліктен "Add Python to PATH" белгішесін қою маңызды?', options: ['Интерпретаторды терминалдың кез келген жерінен іске қосу үшін', 'Python тезірек жұмыс істеуі үшін', 'PIP орнату үшін', 'Модульдерді қолдауды қосу үшін', 'Виртуалды орта қолдауын іске қосу үшін'], correctAnswer: 'Интерпретаторды терминалдың кез келген жерінен іске қосу үшін' },
     { question: 'Қай жағдайда Python-ды Microsoft Store арқылы орнатуға болмайды?', options: ['Store ортасының шектеулерінсіз тұрақты нұсқа қажет болғанда', 'Жылдам қолжетімділік қажет болғанда', 'Автоматты жаңартуларды қаласаңыз', 'Windows 7 қолданғанда', 'Python-ды интернетсіз орнату керек болғанда'], correctAnswer: 'Store ортасының шектеулерінсіз тұрақты нұсқа қажет болғанда' },
@@ -50,7 +51,7 @@ const quizQuestions = [
     { question: 'a < b < c нені білдіреді?', options: ['(a < b) және (b < c)', 'Қате', '(a < c)', 'Тек біріншісін тексереді', 'Кері ретпен салыстырады'], correctAnswer: '(a < b) және (b < c)' },
     { question: 'float("nan") == float("nan")?', options: ['False', 'True', 'Қате', 'None', 'NaN'], correctAnswer: 'False' },
     { question: 'if-elif-else айырмашылығы?', options: ['elif тек алдыңғы шарт False болса ғана орындалады', 'Ішкі if әрқашан тез', 'Ішкі if қолдануға болмайды', 'elif жаңа блок жасайды', 'elif әрқашан орындалады'], correctAnswer: 'elif тек алдыңғы шарт False болса ғана орындалады' },
-    { question: 'Ш 嶜 ңғай if не шығарады?', options: ['A B', 'A', 'B', 'Қате', 'Бос жол'], correctAnswer: 'A B' },
+    { question: 'Ш 嶜 ңғай if не шығарады?', options: ['A B', 'A', 'B', 'Қате', 'Бос жол'], correctAnswer: 'Бос жол' },
     { question: 'for циклі қалай жұмыс істейді?', options: ['Кезектегі элементтерді қайталайды', 'Әрқашан 0-ден бастап санайды', 'Тек enumerate қолданады', 'Тек тізімдермен', 'Алғашқы сәйкестікке дейін'], correctAnswer: 'Кезектегі элементтерді қайталайды' },
     { question: 'for i in "abc": print(i, end="")?', options: ['abc', 'Қате', 'a b c', '[\'a\',\'b\',\'c\']', 'cba'], correctAnswer: 'abc' },
     { question: 'Неліктен for цикліндегі айнымалыны өзгерту тізімдерге әсер етпейді?', options: ['Ол тек элемент сілтемесінің көшірмесі', 'Python тыйым салады', 'Цикл айнымалысы — константа', 'Тізім өзгермейтін болып қалады', 'Айнымалының локалды аймағы бар'], correctAnswer: 'Ол тек элемент сілтемесінің көшірмесі' },
@@ -92,10 +93,7 @@ const quizQuestions = [
 
 let currentQuestionIndex = 0;
 let score = 0;
-
-// Массивтер ағымдағы жағдайды (жауапты және таңдалған опцияны) сақтау үшін
-let userAnswers = new Array(quizQuestions.length).fill(null);
-let selectedOptionTexts = new Array(quizQuestions.length).fill(null);
+const totalQuestionsCount = quizQuestions.length; // 88
 
 // DOM элементтері
 const quizCard = document.getElementById('quiz-card');
@@ -106,7 +104,7 @@ const currentQNumber = document.getElementById('current-q-number');
 const restartButton = document.getElementById('restart-button');
 const scoreDisplay = document.getElementById('score-display');
 
-// Массив элементтерін рандомдау функциясы
+// Массив элементтерін рандомдау функциясы (Фишер-Йетс)
 function shuffleArray(array) {
     for (let i = array.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
@@ -118,43 +116,47 @@ function displayQuestion() {
     resultMessage.classList.add('hidden');
     quizCard.innerHTML = '';
     
-    if (currentQuestionIndex >= quizQuestions.length) {
+    // Тест аяқталды
+    if (currentQuestionIndex >= totalQuestionsCount) {
         displayResults();
         return;
     }
 
     const q = quizQuestions[currentQuestionIndex];
+    
+    // Прогресс көрсету
     currentQNumber.textContent = currentQuestionIndex + 1;
-    scoreDisplay.textContent = `Дұрыс жауаптар: ${score}`;
+    scoreDisplay.textContent = `Дұрыс жауаптар: ${score} / ${totalQuestionsCount}`;
 
     // 1. Сұрақ атауы
     const questionTitle = document.createElement('h3');
     questionTitle.textContent = `${currentQuestionIndex + 1}. ${q.question}`;
     quizCard.appendChild(questionTitle);
 
-    // 2. Опциялар тізімі (Рандомдауды қамтиды)
+    // 2. Опциялар тізімі 
     const optionsList = document.createElement('ul');
     optionsList.className = 'options-list';
 
-    // Рандомизация: Егер бірінші рет жүктелсе, рандомдау және сақтау
+    // Рандомизация опций: Егер бірінші рет жүктелсе, рандомдау және сақтау
     let shuffledOptions = q.shuffledOptions || q.options;
     if (!q.shuffledOptions) {
-        // Көшірме жасау
         shuffledOptions = [...q.options]; 
         shuffleArray(shuffledOptions);
         q.shuffledOptions = shuffledOptions; // Рандомдалған ретті сақтау
     }
+    
+    // Жауап берілгенін тексеру
+    const isAnswered = q.selectedAnswer !== undefined;
 
     shuffledOptions.forEach(option => {
         const listItem = document.createElement('li');
         listItem.textContent = option;
         
-        // Бұрын жауап берілген болса, жағдайды қайта көрсету
-        if (userAnswers[currentQuestionIndex]) {
+        if (isAnswered) {
             listItem.classList.add('disabled');
             if (option === q.correctAnswer) {
                 listItem.classList.add('correct');
-            } else if (option === selectedOptionTexts[currentQuestionIndex] && selectedOptionTexts[currentQuestionIndex] !== q.correctAnswer) {
+            } else if (option === q.selectedAnswer && !q.isCorrect) {
                 listItem.classList.add('incorrect');
             }
         } else {
@@ -165,29 +167,43 @@ function displayQuestion() {
         optionsList.appendChild(listItem);
     });
 
+    // Бұрын жауап берілген болса, хабарламаны көрсету
+    if (isAnswered) {
+        if (q.isCorrect) {
+            resultMessage.textContent = '✅ Дұрыс!';
+            resultMessage.className = 'message-correct';
+        } else {
+            resultMessage.textContent = `❌ Бұрыс! Дұрыс жауап: "${q.correctAnswer}"`;
+            resultMessage.className = 'message-incorrect';
+        }
+        resultMessage.classList.remove('hidden');
+    }
+
     quizCard.appendChild(optionsList);
     updateNavigationButtons();
 }
 
 function handleAnswer(selectedElement, selectedAnswer, correctAnswer, optionsList) {
-    if (userAnswers[currentQuestionIndex]) return;
+    const q = quizQuestions[currentQuestionIndex];
+    if (q.selectedAnswer !== undefined) return; 
 
-    // 1. Барлық опцияларды өшіру
+    // 1. Жауапты сақтау және барлық опцияларды өшіру
+    q.selectedAnswer = selectedAnswer;
     Array.from(optionsList.children).forEach(li => li.classList.add('disabled'));
     
-    // 2. Жауапты сақтау
-    selectedOptionTexts[currentQuestionIndex] = selectedAnswer;
-
-    // 3. Нәтижені тексеру және белгілеу
+    // 2. Нәтижені тексеру және белгілеу
     if (selectedAnswer === correctAnswer) {
+        q.isCorrect = true;
         selectedElement.classList.add('correct');
-        userAnswers[currentQuestionIndex] = 'correct';
-        score++;
+        score++; // Балл есептеу
+        
         resultMessage.textContent = '✅ Дұрыс!';
         resultMessage.className = 'message-correct';
+        
     } else {
+        q.isCorrect = false;
         selectedElement.classList.add('incorrect');
-        userAnswers[currentQuestionIndex] = 'incorrect';
+        
         resultMessage.textContent = `❌ Бұрыс! Дұрыс жауап: "${correctAnswer}"`;
         resultMessage.className = 'message-incorrect';
         
@@ -200,16 +216,17 @@ function handleAnswer(selectedElement, selectedAnswer, correctAnswer, optionsLis
     }
 
     resultMessage.classList.remove('hidden');
-    scoreDisplay.textContent = `Дұрыс жауаптар: ${score}`;
+    scoreDisplay.textContent = `Дұрыс жауаптар: ${score} / ${totalQuestionsCount}`;
     updateNavigationButtons();
 }
 
 function updateNavigationButtons() {
-    const isLastQuestion = currentQuestionIndex === quizQuestions.length - 1;
-    const isFirstQuestion = currentQuestionIndex === 0;
+    const isLastQuestion = currentQuestionIndex === totalQuestionsCount - 1;
+    const q = quizQuestions[currentQuestionIndex];
+    const isAnswered = q.selectedAnswer !== undefined;
     
     // "Алдыңғы Сұрақ" батырмасы
-    if (isFirstQuestion) {
+    if (currentQuestionIndex === 0) {
         prevButton.classList.add('hidden');
     } else {
         prevButton.classList.remove('hidden');
@@ -218,33 +235,40 @@ function updateNavigationButtons() {
     // "Келесі Сұрақ" батырмасы
     if (isLastQuestion) {
         nextButton.classList.add('hidden');
-        if (userAnswers[currentQuestionIndex]) {
+        if (isAnswered) {
              restartButton.classList.remove('hidden');
         }
-    } else if (userAnswers[currentQuestionIndex]) {
+    } else if (isAnswered) {
         nextButton.classList.remove('hidden');
     } else {
         nextButton.classList.add('hidden');
+    }
+    
+    // "Қайта Бастау" батырмасы
+    if (!isLastQuestion || !isAnswered) {
+        restartButton.classList.add('hidden');
     }
 }
 
 function displayResults() {
     quizCard.innerHTML = `
         <h2>Тест Аяқталды! 🎉</h2>
-        <p class="final-score">Сіздің нәтижеңіз: **${score}** / **${quizQuestions.length}**</p>
+        <p class="final-score">Сіздің нәтижеңіз: **${score}** / **${totalQuestionsCount}**</p>
         <p>Керемет жұмыс! Python негіздерін меңгергенсіз.</p>
     `;
     prevButton.classList.add('hidden');
     nextButton.classList.add('hidden');
     restartButton.classList.remove('hidden');
-    currentQNumber.textContent = quizQuestions.length;
-    scoreDisplay.textContent = `Дұрыс жауаптар: ${score}`;
+    currentQNumber.textContent = `${totalQuestionsCount} / ${totalQuestionsCount}`;
+    scoreDisplay.textContent = `Дұрыс жауаптар: ${score} / ${totalQuestionsCount}`;
 }
 
 function nextQuestion() {
-    if (currentQuestionIndex < quizQuestions.length - 1) {
+    if (currentQuestionIndex < totalQuestionsCount - 1) {
         currentQuestionIndex++;
         displayQuestion();
+    } else {
+         displayResults();
     }
 }
 
@@ -258,9 +282,17 @@ function prevQuestion() {
 function restartQuiz() {
     currentQuestionIndex = 0;
     score = 0;
-    userAnswers.fill(null);
-    selectedOptionTexts.fill(null);
-    quizQuestions.forEach(q => delete q.shuffledOptions); // Рандомды қайта іске қосу үшін
+    
+    // 1. СҰРАҚТАРДЫҢ РЕТІН АРАЛАСТЫРУ (Рандомдау)
+    shuffleArray(quizQuestions); 
+    
+    // 2. Әр сұрақтың жауап күйін тазалау
+    quizQuestions.forEach(q => {
+        delete q.shuffledOptions; // Опциялардың ретін қайта рандомдау үшін тазалау
+        delete q.selectedAnswer;  // Пайдаланушының жауабын тазалау
+        delete q.isCorrect;       // Дұрыстық белгісін тазалау
+    });
+
     restartButton.classList.add('hidden');
     displayQuestion();
 }
@@ -270,5 +302,5 @@ nextButton.addEventListener('click', nextQuestion);
 prevButton.addEventListener('click', prevQuestion);
 restartButton.addEventListener('click', restartQuiz);
 
-// Бастау
-document.addEventListener('DOMContentLoaded', displayQuestion);
+// Бастау (Тестті жүктеу)
+document.addEventListener('DOMContentLoaded', restartQuiz);
